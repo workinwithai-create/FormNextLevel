@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FormNextLevel — True Multi-Section Form Desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 16px; }
+.container { max-width: 960px; margin: 0 auto; }
+h1 { margin: 0 0 8px; font-size: 1.8rem; }
+.subtitle { color: #8b949e; margin-bottom: 16px; }
+#progress { height: 6px; background: #21262d; border-radius: 3px; margin: 8px 0; }
+#progressBar { height: 100%; background: #58a6ff; width: 0%; border-radius: 3px; transition: width 0.2s; }
+#status, #sectionLabel, #currentChord { margin: 4px 0; font-family: monospace; }
+.controls, .part-controls, .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; align-items: center; }
+label { display: flex; align-items: center; gap: 4px; }
+input[type=number], input[type=text], select, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 6px 10px; border-radius: 6px; }
+button { cursor: pointer; }
+button:hover { background: #30363d; }
+.timeline-wrap { position: relative; height: 40px; background: #161b22; border-radius: 6px; margin: 12px 0; overflow: hidden; }
+#timeline { height: 100%; background: linear-gradient(90deg, #238636 0%, #238636 25%, #1f6feb 25%, #1f6feb 50%, #d29922 50%, #d29922 75%, #f85149 75%); opacity: 0.3; }
+#playhead { position: absolute; top: 0; left: 0; width: 2px; height: 100%; background: #58a6ff; }
+.keyboard-wrap { margin: 16px 0; }
+#keyboard { display: flex; flex-wrap: wrap; gap: 2px; }
+.key { width: 28px; height: 80px; background: #f0f0f0; border: 1px solid #ccc; border-radius: 0 0 4px 4px; cursor: pointer; }
+.key.black { background: #222; height: 50px; margin: 0 -14px; z-index: 1; width: 18px; }
+.key.active { background: #58a6ff; }
+.note { font-size: 0.85rem; color: #8b949e; margin-top: 16px; }
+@media (max-width: 600px) { .controls, .part-controls { flex-direction: column; align-items: stretch; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>FormNextLevel</h1>
+    <p class="subtitle">Next-level multi-section form desk. Piano chord bed + scale-locked melody + bass lock + drum pocket. Real Intro / Verse / Chorus / Bridge / Outro with density changes, building fills + crash handoffs. Your BPM, key, and 4-chord progression first. Full WorkinWithAI Audio Engine ship-gate.</p>
+  </header>
+
+  <div id="progress"><div id="progressBar"></div></div>
+  <div id="status">Tap Play to start audio and load samples</div>
+  <div id="sectionLabel">Section: —</div>
+  <div id="currentChord">Chord: —</div>
+
+  <div class="timeline-wrap">
+    <div id="timeline"></div>
+    <div id="playhead"></div>
+  </div>
+
+  <div class="controls">
+    <label>BPM <input type="number" id="bpm" min="60" max="180" value="92"></label>
+    <label>Key <select id="key">
+      <option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option>
+      <option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option>
+      <option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option>
+    </select></label>
+    <label>Chords <input type="text" id="chords" value="Am F C G" placeholder="Am F C G"></label>
+    <label>Bars <input type="number" id="bars" min="4" max="64" value="16"></label>
+    <label>Form <select id="form">
+      <option value="loop">Loop (repeating 4-bar)</option>
+      <option value="standard" selected>Standard (Intro-Verse-Chorus-Bridge-Outro)</option>
+      <option value="versechorus">Verse / Chorus</option>
+      <option value="crashbuild">CrashBuild (section + build handoff)</option>
+    </select></label>
+    <label>Humanize live <input type="range" id="humanize" min="0" max="40" value="8"> <span id="humanizeVal">8</span>ms</label>
+  </div>
+
+  <div class="part-controls">
+    <label><input type="checkbox" id="muteChords"> Mute Chords</label>
+    <label>Chord Vol <input type="range" id="volChords" min="0" max="100" value="50"></label>
+    <label><input type="checkbox" id="muteMelody"> Mute Melody</label>
+    <label>Melody Vol <input type="range" id="volMelody" min="0" max="100" value="70"></label>
+    <label><input type="checkbox" id="muteBass"> Mute Bass</label>
+    <label>Bass Vol <input type="range" id="volBass" min="0" max="100" value="65"></label>
+    <label><input type="checkbox" id="muteDrums"> Mute Drums</label>
+    <label>Drums Vol <input type="range" id="volDrums" min="0" max="100" value="60"></label>
+  </div>
+
+  <div class="buttons">
+    <button id="play">Play</button>
+    <button id="stop" disabled>Stop</button>
+    <button id="exportWav">Export WAV (loop, folded tail)</button>
+    <button id="exportWavTail">Export WAV (with tail)</button>
+    <button id="exportMid">Export MIDI</button>
+  </div>
+
+  <div class="keyboard-wrap">
+    <div id="keyboard"></div>
+    <div id="midiStatus">MIDI: not connected (on-screen keys are fallback only)</div>
+  </div>
+
+  <p class="note">On iOS the silent switch mutes Web Audio. Changes to BPM, key, chords, form, mutes, or volumes apply within one bar while playing. Export is exactly the form length at 48 kHz 24-bit stereo, first downbeat at sample 0, seamless loop by folding the ring-out tail. Peak ≤ −1 dBFS. Matching multi-track MIDI (chords, melody, bass, drums). Seeded humanize live only (export grid-exact, downbeats exact). Hardware MIDI accepted for live scale-locked melody. Free. Samples: FluidR3_GM pinned to commit cb9033fb6b80d4766260a84b149d04e09715d0f1.</p>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>
